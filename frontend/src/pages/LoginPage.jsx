@@ -803,11 +803,6 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
                     />
                     <span>Keep session active</span>
                   </label>
-
-                  <span className="text-neutral-400 text-[11px] flex items-center gap-1 font-mono">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                    <span>Permission Gated</span>
-                  </span>
                 </div>
 
                 {/* Submit Button */}
