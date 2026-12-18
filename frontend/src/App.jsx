@@ -77,6 +77,15 @@ function MainLayout({ onLogout }) {
     loadInitialData();
   }, [refreshTrigger]);
 
+  // Keep-alive ping to prevent Render free-tier cold-start delays on saves
+  useEffect(() => {
+    const warmUp = () => {
+      api.getCategories({ active_only: '1' }).catch(() => {});
+    };
+    const interval = setInterval(warmUp, 4 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, []);
+
   const handleOpenNewProduct = () => {
     setActivePage('products');
     setSelectedProductForDetail('new');
