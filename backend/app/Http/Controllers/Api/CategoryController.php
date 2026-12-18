@@ -26,8 +26,16 @@ class CategoryController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $tenantId = $request->header('X-Tenant-Id');
         $validated = $request->validate([
-            'name' => 'required|string|max:100|unique:categories,name',
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                \Illuminate\Validation\Rule::unique('categories', 'name')->where(function ($query) use ($tenantId) {
+                    return $tenantId ? $query->where('client_id', $tenantId) : $query->whereNull('client_id');
+                }),
+            ],
             'description' => 'nullable|string|max:500',
             'image' => 'nullable|string',
             'is_active' => 'boolean',
@@ -38,7 +46,7 @@ class CategoryController extends Controller
         $validated['sort_order'] = $request->input('sort_order', 1);
 
         $slug = Str::slug($validated['name']);
-        if (Category::where('slug', $slug)->exists()) {
+        if (Category::withoutGlobalScope('tenant')->where('slug', $slug)->exists()) {
             $slug .= '-' . Str::random(4);
         }
         $validated['slug'] = $slug;
