@@ -1,34 +1,27 @@
 // Restaurant Dining Tables Storage & Sync Service
 
-const STORAGE_KEY = 'hms_dining_tables';
+const getStorageKey = () => {
+  const tid = typeof window !== 'undefined' ? (localStorage.getItem('hms_active_tenant_id') || 'default') : 'default';
+  return `hms_dining_tables_${tid}`;
+};
 const EVENT_NAME = 'hms_tables_updated';
 
-export const DEFAULT_TABLES = [
-  { id: 't-1', code: 'T-01', name: 'Table 01', capacity: 4, section: 'Main Dining', status: 'available' },
-  { id: 't-2', code: 'T-02', name: 'Table 02', capacity: 2, section: 'Main Dining', status: 'available' },
-  { id: 't-3', code: 'T-03', name: 'Table 03', capacity: 4, section: 'Main Dining', status: 'available' },
-  { id: 't-4', code: 'T-04', name: 'Table 04', capacity: 6, section: 'Main Dining', status: 'occupied' },
-  { id: 't-5', code: 'T-05', name: 'Table 05', capacity: 4, section: 'Family AC', status: 'available' },
-  { id: 't-6', code: 'T-06', name: 'Table 06', capacity: 6, section: 'Family AC', status: 'available' },
-  { id: 't-7', code: 'T-07', name: 'Table 07', capacity: 2, section: 'Outdoor Terrace', status: 'available' },
-  { id: 't-8', code: 'T-08', name: 'Table 08', capacity: 8, section: 'VIP Lounge', status: 'available' },
-];
+export const DEFAULT_TABLES = [];
 
 /**
- * Get all tables from localStorage or default seed
+ * Get all tables from localStorage (fresh empty list for new tenants)
  */
 export function getTables() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(getStorageKey());
     if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_TABLES));
-      return DEFAULT_TABLES;
+      return [];
     }
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_TABLES;
+    return Array.isArray(parsed) ? parsed : [];
   } catch (err) {
     console.error('Failed to load dining tables:', err);
-    return DEFAULT_TABLES;
+    return [];
   }
 }
 
@@ -37,7 +30,7 @@ export function getTables() {
  */
 export function saveTables(tables) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tables));
+    localStorage.setItem(getStorageKey(), JSON.stringify(tables));
     window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: tables }));
   } catch (err) {
     console.error('Failed to save dining tables:', err);
