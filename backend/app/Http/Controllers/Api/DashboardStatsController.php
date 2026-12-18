@@ -42,97 +42,110 @@ class DashboardStatsController extends Controller
             })
             ->get();
 
-        // 7-day revenue & order count trend
-        $startDate = Carbon::today()->subDays(6);
-        $dailyOrders = Order::select(
-                DB::raw('DATE(created_at) as date'),
-                DB::raw('COUNT(*) as orders_count'),
-                DB::raw("SUM(CASE WHEN payment_status = 'paid' THEN final_total ELSE 0 END) as revenue")
-            )
-            ->where('created_at', '>=', $startDate)
-            ->groupBy(DB::raw('DATE(created_at)'))
-            ->get()
-            ->keyBy('date');
-
+        // 7-day revenue & order count trend (DB-agnostic grouping)
         $revenueTrend = [];
-        for ($i = 6; $i >= 0; $i--) {
-            $dateObj = Carbon::today()->subDays($i);
-            $dateStr = $dateObj->toDateString();
-            $row = $dailyOrders->get($dateStr);
-            $revenueTrend[] = [
-                'date' => $dateStr,
-                'label' => $dateObj->format('D'),
-                'full_label' => $dateObj->format('d M'),
-                'revenue' => round((float) ($row->revenue ?? 0), 2),
-                'orders' => (int) ($row->orders_count ?? 0),
-            ];
+        try {
+            $startDate = Carbon::today()->subDays(6)->startOfDay();
+            $recentOrders = Order::where('created_at', '>=', $startDate)
+                ->get(['created_at', 'payment_status', 'final_total'])
+                ->groupBy(function ($order) {
+                    return Carbon::parse($order->created_at)->toDateString();
+                });
+
+            for ($i = 6; $i >= 0; $i--) {
+                $dateObj = Carbon::today()->subDays($i);
+                $dateStr = $dateObj->toDateString();
+                $dayOrders = $recentOrders->get($dateStr, collect());
+                $dayRevenue = $dayOrders->where('payment_status', 'paid')->sum('final_total');
+                $revenueTrend[] = [
+                    'date' => $dateStr,
+                    'label' => $dateObj->format('D'),
+                    'full_label' => $dateObj->format('d M'),
+                    'revenue' => round((float) $dayRevenue, 2),
+                    'orders' => $dayOrders->count(),
+                ];
+            }
+        } catch (\Throwable $e) {
+            $revenueTrend = [];
         }
 
         // Order type breakdown for Pie Chart
-        $orderTypeBreakdown = Order::select(
-                'order_type',
-                DB::raw('COUNT(*) as count'),
-                DB::raw("SUM(CASE WHEN payment_status = 'paid' THEN final_total ELSE 0 END) as revenue")
-            )
-            ->groupBy('order_type')
-            ->get()
-            ->map(function ($row) {
-                return [
-                    'name' => ucfirst(str_replace(['_', '-'], ' ', $row->order_type ?: 'dine-in')),
-                    'key' => $row->order_type ?: 'dine-in',
-                    'count' => (int) $row->count,
-                    'revenue' => round((float) $row->revenue, 2),
-                ];
-            })
-            ->values();
+        $orderTypeBreakdown = [];
+        try {
+            $orderTypeBreakdown = Order::get(['order_type', 'payment_status', 'final_total'])
+                ->groupBy(function ($order) {
+                    return $order->order_type ?: 'dine-in';
+                })
+                ->map(function ($group, $type) {
+                    return [
+                        'name' => ucfirst(str_replace(['_', '-'], ' ', $type)),
+                        'key' => $type,
+                        'count' => $group->count(),
+                        'revenue' => round((float) $group->where('payment_status', 'paid')->sum('final_total'), 2),
+                    ];
+                })
+                ->values()
+                ->all();
+        } catch (\Throwable $e) {
+            $orderTypeBreakdown = [];
+        }
 
         // Payment method breakdown for Pie Chart
-        $paymentMethodBreakdown = Order::where('payment_status', 'paid')
-            ->select(
-                'payment_method',
-                DB::raw('COUNT(*) as count'),
-                DB::raw('SUM(final_total) as revenue')
-            )
-            ->groupBy('payment_method')
-            ->get()
-            ->map(function ($row) {
-                return [
-                    'name' => strtoupper($row->payment_method ?: 'CASH'),
-                    'count' => (int) $row->count,
-                    'revenue' => round((float) $row->revenue, 2),
-                ];
-            })
-            ->values();
+        $paymentMethodBreakdown = [];
+        try {
+            $paymentMethodBreakdown = Order::where('payment_status', 'paid')
+                ->get(['payment_method', 'final_total'])
+                ->groupBy(function ($order) {
+                    return strtoupper($order->payment_method ?: 'CASH');
+                })
+                ->map(function ($group, $method) {
+                    return [
+                        'name' => $method,
+                        'count' => $group->count(),
+                        'revenue' => round((float) $group->sum('final_total'), 2),
+                    ];
+                })
+                ->values()
+                ->all();
+        } catch (\Throwable $e) {
+            $paymentMethodBreakdown = [];
+        }
 
         // Real top-selling products from order_items
-        $topItemRows = OrderItem::select(
-                'product_id',
-                'item_name',
-                DB::raw('SUM(quantity) as total_sold'),
-                DB::raw('SUM(line_total) as total_revenue')
-            )
-            ->whereNotNull('product_id')
-            ->groupBy('product_id', 'item_name')
-            ->orderByDesc('total_sold')
-            ->limit(5)
-            ->get();
+        $topProducts = [];
+        try {
+            $topItemRows = OrderItem::select(
+                    'product_id',
+                    'item_name',
+                    DB::raw('SUM(quantity) as total_sold'),
+                    DB::raw('SUM(line_total) as total_revenue')
+                )
+                ->whereNotNull('product_id')
+                ->groupBy('product_id', 'item_name')
+                ->orderByDesc('total_sold')
+                ->limit(5)
+                ->get();
 
-        $productIds = $topItemRows->pluck('product_id')->filter()->unique()->values();
-        $productsById = Product::with('category')->whereIn('id', $productIds)->get()->keyBy('id');
+            $productIds = $topItemRows->pluck('product_id')->filter()->unique()->values();
+            $productsById = Product::with('category')->whereIn('id', $productIds)->get()->keyBy('id');
 
-        $topProducts = $topItemRows->map(function ($item) use ($productsById) {
-                $product = $productsById->get($item->product_id);
-                return [
-                    'id' => $item->product_id,
-                    'name' => $product->name ?? $item->item_name,
-                    'image_url' => $product->image_url ?? null,
-                    'category_name' => $product->category->name ?? 'Menu',
-                    'price' => $product ? ($product->offer_price ?: $product->base_price) : 0,
-                    'total_sold' => (int) $item->total_sold,
-                    'total_revenue' => round((float) $item->total_revenue, 2),
-                ];
-            })
-            ->values();
+            $topProducts = $topItemRows->map(function ($item) use ($productsById) {
+                    $product = $productsById->get($item->product_id);
+                    return [
+                        'id' => $item->product_id,
+                        'name' => $product->name ?? $item->item_name,
+                        'image_url' => $product->image_url ?? null,
+                        'category_name' => $product->category->name ?? 'Menu',
+                        'price' => $product ? ($product->offer_price ?: $product->base_price) : 0,
+                        'total_sold' => (int) $item->total_sold,
+                        'total_revenue' => round((float) $item->total_revenue, 2),
+                    ];
+                })
+                ->values()
+                ->all();
+        } catch (\Throwable $e) {
+            $topProducts = [];
+        }
 
         return response()->json([
             'success' => true,
