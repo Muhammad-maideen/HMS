@@ -2,13 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --pos-primary: #FF6D00;
+  --pos-primary-hover: #E66000;
+  --pos-primary-light: #FFF0E5;
+  --pos-sidebar: #202938;
+  --pos-bg: #F8F9FA;
+  --pos-card: #FFFFFF;
+  --pos-text: #1B1C1E;
+  --pos-text-secondary: #667085;
+  --pos-border: #E9EDF2;
+  --pos-success: #28C76F;
+  --pos-danger: #EA5455;
+  --pos-warning: #FF9F43;
+  --pos-info: #00CFE8;
+  --pos-sidebar-width: 250px;
+  --pos-header-height: 64px;
+}
+
 @layer base {
   body {
-    @apply bg-[#fafafa] text-neutral-900 font-sans antialiased transition-colors duration-200;
+    background-color: var(--pos-bg);
+    color: var(--pos-text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    @apply antialiased transition-colors duration-200;
   }
   
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     @apply tracking-tight;
   }
 }

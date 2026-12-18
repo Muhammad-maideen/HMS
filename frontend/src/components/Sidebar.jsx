@@ -125,12 +125,12 @@ export default function Sidebar({
   return (
     <aside 
       className={`${
-        isCollapsed ? 'w-[72px]' : 'w-52'
-      } bg-white border-r border-neutral-200/80 flex flex-col shrink-0 h-screen sticky top-0 transition-all duration-300 ease-in-out select-none z-40`}
+        isCollapsed ? 'w-[72px]' : 'w-[250px]'
+      } bg-[#202938] border-r border-slate-700/60 text-slate-200 flex flex-col shrink-0 h-screen sticky top-0 transition-all duration-300 ease-in-out select-none z-40`}
     >
       
-      {/* Top Header: Brand Emblem (RestoDash / AL RIZQ) */}
-      <div className={`p-3 border-b border-neutral-100 flex items-center ${isCollapsed ? 'justify-center' : ''}`}>
+      {/* Top Header: Brand Emblem (Preadmin POS / AL RIZQ) */}
+      <div className={`p-3 border-b border-slate-700/60 flex items-center h-16 ${isCollapsed ? 'justify-center' : ''}`}>
         <div className={isCollapsed ? 'w-full flex justify-center' : 'flex-1 min-w-0 overflow-hidden'}>
           <SidebarLogo isCollapsed={isCollapsed} />
         </div>
@@ -146,17 +146,17 @@ export default function Sidebar({
           title="Executive Overview"
           className={`group flex items-center transition-all cursor-pointer ${
             isCollapsed 
-              ? 'w-11 h-11 p-0 mx-auto justify-center rounded-xl' 
-              : 'w-full px-2.5 py-2 rounded-xl justify-between text-xs font-medium'
+              ? 'w-11 h-11 p-0 mx-auto justify-center rounded-lg' 
+              : 'w-full px-3 py-2.5 rounded-lg justify-between text-[14px] font-medium'
           } ${
             activePage === 'dashboard'
-              ? 'bg-neutral-900 text-white shadow-xs font-semibold'
-              : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100/80'
+              ? 'bg-[#FF6D00] text-white shadow-sm font-semibold'
+              : 'text-slate-300 hover:text-white hover:bg-white/10'
           }`}
         >
           <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-2.5 min-w-0'}`}>
             <LayoutDashboard className={`w-4 h-4 shrink-0 transition-colors ${
-              activePage === 'dashboard' ? 'text-white' : 'text-neutral-500 group-hover:text-neutral-900'
+              activePage === 'dashboard' ? 'text-white' : 'text-slate-400 group-hover:text-white'
             }`} />
             {!isCollapsed && <span className="truncate">Overview</span>}
           </div>
@@ -169,12 +169,12 @@ export default function Sidebar({
           title="POS Terminal"
           className={`group flex items-center transition-all cursor-pointer ${
             isCollapsed 
-              ? 'w-11 h-11 p-0 mx-auto justify-center rounded-xl' 
-              : 'w-full px-2.5 py-2 rounded-xl justify-between text-xs font-medium'
+              ? 'w-11 h-11 p-0 mx-auto justify-center rounded-lg' 
+              : 'w-full px-3 py-2.5 rounded-lg justify-between text-[14px] font-medium'
           } ${
             activePage === 'pos'
-              ? 'bg-neutral-900 text-white shadow-xs font-semibold'
-              : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100/80'
+              ? 'bg-[#FF6D00] text-white shadow-sm font-semibold'
+              : 'text-slate-300 hover:text-white hover:bg-white/10'
           }`}
         >
           <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-2.5 min-w-0'}`}>

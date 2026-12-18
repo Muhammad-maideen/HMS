@@ -862,60 +862,60 @@ export default function POSSimulatorPage({ onOrderPlaced, onLogout, externalSear
   }, [products, activeCategory, selectedSubCategory, menuSearch]);
 
   return (
-    <div className="p-4 sm:p-6 pb-6 sm:pb-8 space-y-6 max-w-[1600px] mx-auto animate-fadeIn font-sans selection:bg-neutral-900 selection:text-white">
+    <div className="p-4 sm:p-6 pb-6 sm:pb-8 space-y-6 max-w-[1600px] mx-auto animate-fadeIn font-sans selection:bg-[#FF6D00] selection:text-white">
 
       {/* ----------------------------------------------------
-          ROW 1: 4 RESTODASH STAT CARDS (MONOCHROME LUXURY)
+          ROW 1: 4 PREADMIN POS STAT CARDS
           ---------------------------------------------------- */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* Card 1: Today's Sales */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-neutral-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md transition-all flex items-start justify-between">
+        <div className="bg-white rounded-[10px] p-4 sm:p-5 border border-[#E9EDF2] shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md transition-all flex items-start justify-between">
           <div>
-            <span className="text-xs font-semibold text-neutral-500 block">Today's Sales</span>
-            <div className="text-xl sm:text-2xl font-black text-neutral-900 mt-1 font-mono tracking-tight">
+            <span className="text-[13px] font-medium text-[#667085] block">Today's Sales</span>
+            <div className="text-xl sm:text-2xl font-bold text-[#1B1C1E] mt-1 font-mono tracking-tight">
               ₹{statsData.today_revenue?.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
-            <div className="flex items-center gap-1 mt-1 text-[11px] font-semibold text-neutral-800">
-              <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded-full font-bold">▲ 12.5%</span>
-              <span className="text-neutral-400">vs yesterday</span>
+            <div className="flex items-center gap-1 mt-1 text-[11px] font-semibold text-[#1B1C1E]">
+              <span className="text-[#28C76F] bg-[#28C76F]/10 px-1.5 py-0.5 rounded-full font-bold">▲ 12.5%</span>
+              <span className="text-[#667085]">vs yesterday</span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#FFF0E5] flex items-center justify-center text-[#FF6D00] shrink-0">
             <ShoppingBag className="w-5 h-5 stroke-[2.2]" />
           </div>
         </div>
 
         {/* Card 2: Total Orders */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-neutral-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md transition-all flex items-start justify-between">
+        <div className="bg-white rounded-[10px] p-4 sm:p-5 border border-[#E9EDF2] shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md transition-all flex items-start justify-between">
           <div>
-            <span className="text-xs font-semibold text-neutral-500 block">Total Orders</span>
-            <div className="text-xl sm:text-2xl font-black text-neutral-900 mt-1 font-mono tracking-tight">
+            <span className="text-[13px] font-medium text-[#667085] block">Total Orders</span>
+            <div className="text-xl sm:text-2xl font-bold text-[#1B1C1E] mt-1 font-mono tracking-tight">
               {statsData.today_orders}
             </div>
-            <div className="flex items-center gap-1 mt-1 text-[11px] font-semibold text-neutral-800">
-              <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded-full font-bold">▲ 8</span>
-              <span className="text-neutral-400">from yesterday</span>
+            <div className="flex items-center gap-1 mt-1 text-[11px] font-semibold text-[#1B1C1E]">
+              <span className="text-[#28C76F] bg-[#28C76F]/10 px-1.5 py-0.5 rounded-full font-bold">▲ 8</span>
+              <span className="text-[#667085]">from yesterday</span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#FFF0E5] flex items-center justify-center text-[#FF6D00] shrink-0">
             <ShoppingCart className="w-5 h-5 stroke-[2.2]" />
           </div>
         </div>
 
         {/* Card 3: Customers */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-neutral-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md transition-all flex items-start justify-between">
+        <div className="bg-white rounded-[10px] p-4 sm:p-5 border border-[#E9EDF2] shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md transition-all flex items-start justify-between">
           <div>
-            <span className="text-xs font-semibold text-neutral-500 block">Customers</span>
-            <div className="text-xl sm:text-2xl font-black text-neutral-900 mt-1 font-mono tracking-tight">
+            <span className="text-[13px] font-medium text-[#667085] block">Customers</span>
+            <div className="text-xl sm:text-2xl font-bold text-[#1B1C1E] mt-1 font-mono tracking-tight">
               {statsData.customers_count}
             </div>
-            <div className="flex items-center gap-1 mt-1 text-[11px] font-semibold text-neutral-800">
-              <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded-full font-bold">▲ 5</span>
-              <span className="text-neutral-400">new guests</span>
+            <div className="flex items-center gap-1 mt-1 text-[11px] font-semibold text-[#1B1C1E]">
+              <span className="text-[#28C76F] bg-[#28C76F]/10 px-1.5 py-0.5 rounded-full font-bold">▲ 5</span>
+              <span className="text-[#667085]">new guests</span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#FFF0E5] flex items-center justify-center text-[#FF6D00] shrink-0">
             <Users className="w-5 h-5 stroke-[2.2]" />
           </div>
         </div>

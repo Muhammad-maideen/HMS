@@ -129,8 +129,8 @@ export default function TopNavbar({
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#0a0a0c]/95 backdrop-blur-md border-b border-neutral-200/80 dark:border-neutral-800/80 px-4 lg:px-6 py-2.5 transition-all select-none">
-      <div className="flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-[#0a0a0c]/95 backdrop-blur-md border-b border-[#E9EDF2] dark:border-neutral-800/80 px-4 lg:px-6 flex items-center transition-all select-none">
+      <div className="flex items-center justify-between gap-4 w-full">
         
         {/* Left: Sidebar Toggle + Global Search Bar */}
         <div className="flex items-center gap-3 flex-1 max-w-2xl">
@@ -159,7 +159,7 @@ export default function TopNavbar({
                 if (onGlobalSearch) onGlobalSearch(e.target.value);
               }}
               placeholder="Search product, order, customer..."
-              className="w-full pl-10 pr-20 py-2 bg-neutral-50/80 dark:bg-neutral-900/80 hover:bg-neutral-100/60 dark:hover:bg-neutral-800/60 focus:bg-white dark:focus:bg-[#121214] text-xs text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 rounded-xl border border-neutral-200/80 dark:border-neutral-800 focus:border-neutral-900 dark:focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/5 transition-all"
+              className="w-full pl-10 pr-20 py-2 bg-[#F8F9FA] dark:bg-neutral-900/80 hover:bg-neutral-100/60 dark:hover:bg-neutral-800/60 focus:bg-white dark:focus:bg-[#121214] text-[13px] text-[#1B1C1E] dark:text-neutral-100 placeholder:text-[#667085] dark:placeholder:text-neutral-500 rounded-[6px] border border-[#E9EDF2] dark:border-neutral-800 focus:border-[#FF6D00] dark:focus:border-[#FF6D00] focus:outline-none focus:ring-2 focus:ring-[#FF6D00]/15 transition-all"
             />
 
             {/* Ctrl + K Shortcut Badge */}

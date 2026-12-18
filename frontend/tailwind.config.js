@@ -8,6 +8,21 @@ export default {
   theme: {
     extend: {
       colors: {
+        pos: {
+          primary: '#FF6D00',
+          'primary-hover': '#E66000',
+          'primary-light': '#FFF0E5',
+          sidebar: '#202938',
+          bg: '#F8F9FA',
+          card: '#FFFFFF',
+          text: '#1B1C1E',
+          'text-secondary': '#667085',
+          border: '#E9EDF2',
+          success: '#28C76F',
+          danger: '#EA5455',
+          warning: '#FF9F43',
+          info: '#00CFE8',
+        },
         brand: {
           50: '#fafafa',
           100: '#f4f4f5',
@@ -31,7 +46,7 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['DM Sans', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
       }
     },
   },
