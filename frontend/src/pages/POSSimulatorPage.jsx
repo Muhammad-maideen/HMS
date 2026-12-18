@@ -107,12 +107,12 @@ export default function POSSimulatorPage({ onOrderPlaced, onLogout, externalSear
   const [menuSearch, setMenuSearch] = useState('');
   const [selectedSubCategory, setSelectedSubCategory] = useState('all');
 
-  // Top KPI Stats (Matches RestoDash 4 KPI Cards)
+  // Top KPI Stats
   const [statsData, setStatsData] = useState({
-    today_revenue: 1250.00,
-    today_orders: 32,
-    customers_count: 28,
-    total_due: 320.50,
+    today_revenue: 0,
+    today_orders: 0,
+    customers_count: 0,
+    total_due: 0,
   });
 
   // Cart state persisted in localStorage
