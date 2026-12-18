@@ -225,6 +225,7 @@ class ClientRequestController extends Controller
             'success' => true,
             'message' => "Welcome back, {$client->restaurant_name}!",
             'data' => [
+                'id' => "tenant-{$client->id}",
                 'tenant_id' => "tenant-{$client->id}",
                 'restaurant_name' => $client->restaurant_name,
                 'owner_name' => $client->owner_name,
@@ -233,6 +234,53 @@ class ClientRequestController extends Controller
                 'role' => $client->role ?? 'admin',
                 'status' => 'approved',
             ],
+        ]);
+    }
+
+    /**
+     * Reset password for a registered client by username or email.
+     */
+    public function forgotPassword(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'identifier' => 'required|string|max:255',
+            'new_password' => 'required|string|min:4',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $identifier = strtolower(trim($request->identifier));
+
+        if (in_array($identifier, ['muhammad', 'admin', 'maideen', 'muhammad@alrizq.com'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Master administrator password cannot be reset from this form.',
+            ], 403);
+        }
+
+        $client = ClientRequest::where('username', $identifier)
+            ->orWhere('email', $identifier)
+            ->first();
+
+        if (!$client) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No account found with that username or email.',
+            ], 404);
+        }
+
+        $client->update([
+            'password' => Hash::make($request->new_password),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Password updated successfully. You can now sign in with your new password.',
         ]);
     }
 

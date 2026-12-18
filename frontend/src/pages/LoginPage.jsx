@@ -42,7 +42,7 @@ const DEFAULT_SEED_TENANTS = [
 export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
   const { addToast } = useToast();
 
-  // Mode: 'login' | 'register' | 'pending_notice'
+  // Mode: 'login' | 'register' | 'pending_notice' | 'forgot_password'
   const [authMode, setAuthMode] = useState('login');
 
   // Login form state
@@ -64,6 +64,12 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
   // Pending Notice state (when user just registered or is awaiting approval)
   const [pendingAccount, setPendingAccount] = useState(null);
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
+
+  // Forgot Password state
+  const [forgotIdentifier, setForgotIdentifier] = useState('');
+  const [forgotNewPassword, setForgotNewPassword] = useState('');
+  const [forgotConfirmPassword, setForgotConfirmPassword] = useState('');
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -99,14 +105,15 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
 
   // Helper to complete login session
   const completeLoginSession = (tenant) => {
+    const resolvedTenantId = tenant.tenant_id || tenant.id || `tenant-${Date.now()}`;
     localStorage.setItem('hms_is_authenticated', 'true');
-    localStorage.setItem('hms_active_tenant_id', tenant.id || `tenant-${Date.now()}`);
+    localStorage.setItem('hms_active_tenant_id', resolvedTenantId);
     localStorage.setItem('hms_restaurant_name', tenant.restaurantName || tenant.restaurant_name || 'Restaurant');
     localStorage.setItem('hms_user_name', tenant.ownerName || tenant.owner_name || tenant.username);
     localStorage.setItem('hms_user_email', tenant.email || `${tenant.username}@software.local`);
 
     const sessionData = {
-      tenantId: tenant.id,
+      tenantId: resolvedTenantId,
       restaurantName: tenant.restaurantName || tenant.restaurant_name,
       username: tenant.username,
       role: tenant.role || 'admin',
@@ -125,6 +132,90 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
     if (onLoginSuccess) {
       onLoginSuccess(sessionData);
     }
+  };
+
+  // Handle Forgot Password
+  const handleForgotPassword = async (e) => {
+    if (e) e.preventDefault();
+
+    const cleanId = forgotIdentifier.trim();
+    if (!cleanId) {
+      addToast('Please enter your username or registered email', 'error');
+      return;
+    }
+    if (forgotNewPassword.length < 4) {
+      addToast('New password must be at least 4 characters long', 'error');
+      return;
+    }
+    if (forgotNewPassword !== forgotConfirmPassword) {
+      addToast('Passwords do not match. Please recheck.', 'error');
+      return;
+    }
+
+    setIsLoading(true);
+    const lowerId = cleanId.toLowerCase();
+
+    try {
+      const res = await api.forgotPassword({
+        identifier: cleanId,
+        new_password: forgotNewPassword,
+      });
+
+      if (res && res.success) {
+        // Also sync local storage cache if present
+        const tenants = getTenants();
+        const updated = tenants.map((t) =>
+          (t.username && t.username.toLowerCase() === lowerId) ||
+          (t.email && t.email.toLowerCase() === lowerId)
+            ? { ...t, password: forgotNewPassword }
+            : t
+        );
+        localStorage.setItem('hms_registered_tenants', JSON.stringify(updated));
+
+        setIsLoading(false);
+        addToast(res.message || 'Password updated! You can now sign in.', 'success');
+        setLoginIdentifier(cleanId);
+        setLoginPassword('');
+        setForgotIdentifier('');
+        setForgotNewPassword('');
+        setForgotConfirmPassword('');
+        setAuthMode('login');
+        return;
+      }
+    } catch (err) {
+      if (err.status && err.status >= 400 && err.status < 500) {
+        setIsLoading(false);
+        addToast(err.data?.message || err.message || 'Could not reset password.', 'error');
+        return;
+      }
+      console.warn('Backend forgot-password unreachable, updating local cache', err);
+    }
+
+    // Fallback to local storage if backend is unreachable
+    const tenants = getTenants();
+    const matched = tenants.find(
+      (t) =>
+        (t.username && t.username.toLowerCase() === lowerId) ||
+        (t.email && t.email.toLowerCase() === lowerId)
+    );
+
+    setIsLoading(false);
+    if (!matched) {
+      addToast('No account found with that username or email.', 'error');
+      return;
+    }
+
+    const updated = tenants.map((t) =>
+      t.username === matched.username ? { ...t, password: forgotNewPassword } : t
+    );
+    localStorage.setItem('hms_registered_tenants', JSON.stringify(updated));
+    addToast('Password updated! You can now sign in.', 'success');
+    setLoginIdentifier(cleanId);
+    setLoginPassword('');
+    setForgotIdentifier('');
+    setForgotNewPassword('');
+    setForgotConfirmPassword('');
+    setAuthMode('login');
   };
 
   // Handle Login
@@ -272,7 +363,12 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
     try {
       await api.registerClient(payload);
     } catch (err) {
-      console.warn('Backend registration failed, saving locally', err);
+      if (err.status && err.status >= 400 && err.status < 500) {
+        setIsLoading(false);
+        addToast(err.data?.message || err.message || 'Registration failed. Please check your details.', 'error');
+        return;
+      }
+      console.warn('Backend registration unreachable, saving locally', err);
     }
 
     // 2. Also save to local storage cache with status = 'pending'
@@ -494,7 +590,98 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
             {/* Card Header */}
             <div className="text-center space-y-1.5">
               <div className="w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 flex items-center justify-center mx-auto mb-3 shadow-2xs">
-                {authMode === 'login' ? (
+                {authMode === 'forgot_password' ? (
+              <form onSubmit={handleForgotPassword} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-neutral-800 dark:text-neutral-200">
+                    Username or Registered Email
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
+                    <input
+                      type="text"
+                      value={forgotIdentifier}
+                      onChange={(e) => setForgotIdentifier(e.target.value)}
+                      placeholder="Enter your username or email"
+                      required
+                      autoFocus
+                      className="w-full pl-10 pr-3.5 py-2.5 text-xs bg-white dark:bg-[#18181b] border border-neutral-300 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all text-neutral-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-neutral-800 dark:text-neutral-200">
+                    New Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
+                    <input
+                      type={showForgotPassword ? 'text' : 'password'}
+                      value={forgotNewPassword}
+                      onChange={(e) => setForgotNewPassword(e.target.value)}
+                      placeholder="Enter new password (min 4 chars)"
+                      required
+                      className="w-full pl-10 pr-10 py-2.5 text-xs bg-white dark:bg-[#18181b] border border-neutral-300 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all text-neutral-900 dark:text-white font-mono"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowForgotPassword(!showForgotPassword)}
+                      className="absolute right-3 top-2.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 p-0.5 cursor-pointer"
+                      title={showForgotPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showForgotPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-neutral-800 dark:text-neutral-200">
+                    Confirm New Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
+                    <input
+                      type={showForgotPassword ? 'text' : 'password'}
+                      value={forgotConfirmPassword}
+                      onChange={(e) => setForgotConfirmPassword(e.target.value)}
+                      placeholder="Re-enter new password"
+                      required
+                      className="w-full pl-10 pr-3.5 py-2.5 text-xs bg-white dark:bg-[#18181b] border border-neutral-300 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all text-neutral-900 dark:text-white font-mono"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full py-3 px-4 bg-neutral-900 dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-100 text-white dark:text-neutral-900 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                >
+                  {isLoading ? (
+                    <>
+                      <span className="w-3.5 h-3.5 border-2 border-white/30 dark:border-black/30 border-t-white dark:border-t-black rounded-full animate-spin"></span>
+                      <span>Updating Password...</span>
+                    </>
+                  ) : (
+                    <>
+                      <KeyRound className="w-4 h-4" />
+                      <span>Reset Password</span>
+                    </>
+                  )}
+                </button>
+
+                <div className="pt-2 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setAuthMode('login')}
+                    className="text-xs font-bold text-neutral-500 hover:text-black dark:text-neutral-400 dark:hover:text-white transition-colors inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Back to Sign In</span>
+                  </button>
+                </div>
+              </form>
+            ) : authMode === 'login' ? (
                   <KeyRound className="w-5 h-5 text-neutral-900 dark:text-white" />
                 ) : (
                   <Store className="w-5 h-5 text-neutral-900 dark:text-white" />
@@ -539,7 +726,98 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
             </div>
 
             {/* SIGN IN FORM */}
-            {authMode === 'login' ? (
+            {authMode === 'forgot_password' ? (
+              <form onSubmit={handleForgotPassword} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-neutral-800 dark:text-neutral-200">
+                    Username or Registered Email
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
+                    <input
+                      type="text"
+                      value={forgotIdentifier}
+                      onChange={(e) => setForgotIdentifier(e.target.value)}
+                      placeholder="Enter your username or email"
+                      required
+                      autoFocus
+                      className="w-full pl-10 pr-3.5 py-2.5 text-xs bg-white dark:bg-[#18181b] border border-neutral-300 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all text-neutral-900 dark:text-white"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-neutral-800 dark:text-neutral-200">
+                    New Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
+                    <input
+                      type={showForgotPassword ? 'text' : 'password'}
+                      value={forgotNewPassword}
+                      onChange={(e) => setForgotNewPassword(e.target.value)}
+                      placeholder="Enter new password (min 4 chars)"
+                      required
+                      className="w-full pl-10 pr-10 py-2.5 text-xs bg-white dark:bg-[#18181b] border border-neutral-300 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all text-neutral-900 dark:text-white font-mono"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowForgotPassword(!showForgotPassword)}
+                      className="absolute right-3 top-2.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 p-0.5 cursor-pointer"
+                      title={showForgotPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showForgotPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-neutral-800 dark:text-neutral-200">
+                    Confirm New Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
+                    <input
+                      type={showForgotPassword ? 'text' : 'password'}
+                      value={forgotConfirmPassword}
+                      onChange={(e) => setForgotConfirmPassword(e.target.value)}
+                      placeholder="Re-enter new password"
+                      required
+                      className="w-full pl-10 pr-3.5 py-2.5 text-xs bg-white dark:bg-[#18181b] border border-neutral-300 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all text-neutral-900 dark:text-white font-mono"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full py-3 px-4 bg-neutral-900 dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-100 text-white dark:text-neutral-900 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                >
+                  {isLoading ? (
+                    <>
+                      <span className="w-3.5 h-3.5 border-2 border-white/30 dark:border-black/30 border-t-white dark:border-t-black rounded-full animate-spin"></span>
+                      <span>Updating Password...</span>
+                    </>
+                  ) : (
+                    <>
+                      <KeyRound className="w-4 h-4" />
+                      <span>Reset Password</span>
+                    </>
+                  )}
+                </button>
+
+                <div className="pt-2 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setAuthMode('login')}
+                    className="text-xs font-bold text-neutral-500 hover:text-black dark:text-neutral-400 dark:hover:text-white transition-colors inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Back to Sign In</span>
+                  </button>
+                </div>
+              </form>
+            ) : authMode === 'login' ? (
               <form onSubmit={handleLogin} className="space-y-4">
                 
                 {/* Username or Email */}
@@ -563,9 +841,21 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
 
                 {/* Password */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-neutral-800 dark:text-neutral-200">
-                    Password
-                  </label>
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-bold text-neutral-800 dark:text-neutral-200">
+                      Password
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setForgotIdentifier(loginIdentifier);
+                        setAuthMode('forgot_password');
+                      }}
+                      className="text-[11px] font-bold text-neutral-500 hover:text-black dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
                   <div className="relative">
                     <Lock className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
                     <input

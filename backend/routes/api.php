@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::post('/client-requests', [ClientRequestController::class, 'store']);
 Route::post('/auth/register', [ClientRequestController::class, 'store']);
 Route::post('/auth/login', [ClientRequestController::class, 'login']);
+Route::post('/auth/forgot-password', [ClientRequestController::class, 'forgotPassword']);
 Route::get('/auth/check-status', [ClientRequestController::class, 'checkStatus']);
 
 // Admin Client Requests & Approvals

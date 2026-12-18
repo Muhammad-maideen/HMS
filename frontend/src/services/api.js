@@ -188,6 +188,10 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(data),
   }),
+  forgotPassword: (data) => request('/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
   checkClientStatus: (identifier) => request(`/auth/check-status?identifier=${encodeURIComponent(identifier)}`),
   approveClientRequest: (id, adminNotes = '') => request(`/client-requests/${id}/approve`, {
     method: 'PATCH',
