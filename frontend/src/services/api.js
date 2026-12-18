@@ -42,9 +42,11 @@ const getApiBase = () => {
 export const API_BASE = getApiBase();
 
 async function request(endpoint, options = {}) {
+  const tenantId = typeof window !== 'undefined' ? (localStorage.getItem('hms_active_tenant_id') || '') : '';
   const headers = {
     'Accept': 'application/json',
     'X-User-Role': currentRole,
+    ...(tenantId ? { 'X-Tenant-Id': tenantId } : {}),
     ...(options.headers || {}),
   };
 
