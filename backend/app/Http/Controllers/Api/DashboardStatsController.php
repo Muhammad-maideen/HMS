@@ -7,9 +7,11 @@ use App\Models\Category;
 use App\Models\Combo;
 use App\Models\Offer;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 class DashboardStatsController extends Controller
 {
@@ -40,6 +42,94 @@ class DashboardStatsController extends Controller
             })
             ->get();
 
+        // 7-day revenue & order count trend
+        $startDate = Carbon::today()->subDays(6);
+        $dailyOrders = Order::select(
+                DB::raw('DATE(created_at) as date'),
+                DB::raw('COUNT(*) as orders_count'),
+                DB::raw("SUM(CASE WHEN payment_status = 'paid' THEN final_total ELSE 0 END) as revenue")
+            )
+            ->where('created_at', '>=', $startDate)
+            ->groupBy(DB::raw('DATE(created_at)'))
+            ->get()
+            ->keyBy('date');
+
+        $revenueTrend = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $dateObj = Carbon::today()->subDays($i);
+            $dateStr = $dateObj->toDateString();
+            $row = $dailyOrders->get($dateStr);
+            $revenueTrend[] = [
+                'date' => $dateStr,
+                'label' => $dateObj->format('D'),
+                'full_label' => $dateObj->format('d M'),
+                'revenue' => round((float) ($row->revenue ?? 0), 2),
+                'orders' => (int) ($row->orders_count ?? 0),
+            ];
+        }
+
+        // Order type breakdown for Pie Chart
+        $orderTypeBreakdown = Order::select(
+                'order_type',
+                DB::raw('COUNT(*) as count'),
+                DB::raw("SUM(CASE WHEN payment_status = 'paid' THEN final_total ELSE 0 END) as revenue")
+            )
+            ->groupBy('order_type')
+            ->get()
+            ->map(function ($row) {
+                return [
+                    'name' => ucfirst(str_replace(['_', '-'], ' ', $row->order_type ?: 'dine-in')),
+                    'key' => $row->order_type ?: 'dine-in',
+                    'count' => (int) $row->count,
+                    'revenue' => round((float) $row->revenue, 2),
+                ];
+            })
+            ->values();
+
+        // Payment method breakdown for Pie Chart
+        $paymentMethodBreakdown = Order::where('payment_status', 'paid')
+            ->select(
+                'payment_method',
+                DB::raw('COUNT(*) as count'),
+                DB::raw('SUM(final_total) as revenue')
+            )
+            ->groupBy('payment_method')
+            ->get()
+            ->map(function ($row) {
+                return [
+                    'name' => strtoupper($row->payment_method ?: 'CASH'),
+                    'count' => (int) $row->count,
+                    'revenue' => round((float) $row->revenue, 2),
+                ];
+            })
+            ->values();
+
+        // Real top-selling products from order_items
+        $topProducts = OrderItem::select(
+                'product_id',
+                'product_name',
+                DB::raw('SUM(quantity) as total_sold'),
+                DB::raw('SUM(subtotal) as total_revenue')
+            )
+            ->whereNotNull('product_id')
+            ->groupBy('product_id', 'product_name')
+            ->orderByDesc('total_sold')
+            ->limit(5)
+            ->with(['product.category'])
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'id' => $item->product_id,
+                    'name' => $item->product->name ?? $item->product_name,
+                    'image_url' => $item->product->image_url ?? null,
+                    'category_name' => $item->product->category->name ?? 'Menu',
+                    'price' => $item->product ? ($item->product->offer_price ?: $item->product->base_price) : 0,
+                    'total_sold' => (int) $item->total_sold,
+                    'total_revenue' => round((float) $item->total_revenue, 2),
+                ];
+            })
+            ->values();
+
         return response()->json([
             'success' => true,
             'data' => [
@@ -53,6 +143,10 @@ class DashboardStatsController extends Controller
                 'today_orders' => $todayOrders,
                 'today_revenue' => round($todayRevenue, 2),
                 'out_of_stock_products' => $outOfStockProducts,
+                'revenue_trend' => $revenueTrend,
+                'order_type_breakdown' => $orderTypeBreakdown,
+                'payment_method_breakdown' => $paymentMethodBreakdown,
+                'top_products' => $topProducts,
             ],
         ]);
     }

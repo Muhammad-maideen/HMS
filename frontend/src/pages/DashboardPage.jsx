@@ -16,6 +16,7 @@ import {
 import { api } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import ReceiptModal from '../components/ReceiptModal';
+import { RevenueTrendChart, MonochromePieChart } from '../components/AnalyticsCharts';
 
 export default function DashboardPage({ onNavigate, onOpenNewProduct }) {
   const { addToast } = useToast();
@@ -38,16 +39,26 @@ export default function DashboardPage({ onNavigate, onOpenNewProduct }) {
 
       if (statsRes && statsRes.data) {
         setStats(statsRes.data);
+        if (Array.isArray(statsRes.data.top_products) && statsRes.data.top_products.length > 0) {
+          setTopProducts(statsRes.data.top_products);
+        } else if (productsRes && productsRes.data) {
+          const prods = [...productsRes.data]
+            .sort((a, b) => (b.is_bestseller ? 1 : 0) - (a.is_bestseller ? 1 : 0))
+            .slice(0, 5)
+            .map((p) => ({
+              id: p.id,
+              name: p.name,
+              image_url: p.image_url,
+              category_name: p.category?.name || 'Menu',
+              price: p.offer_price || p.base_price,
+              total_sold: 0,
+            }));
+          setTopProducts(prods);
+        }
       }
 
       if (ordersRes && ordersRes.data) {
         setRecentOrders(ordersRes.data.slice(0, 6));
-      }
-
-      if (productsRes && productsRes.data) {
-        // Sort by bestseller or simulate top velocity
-        const prods = [...productsRes.data].sort((a, b) => (b.is_bestseller ? 1 : 0) - (a.is_bestseller ? 1 : 0));
-        setTopProducts(prods.slice(0, 5));
       }
     } catch (err) {
       console.error(err);
@@ -201,16 +212,31 @@ export default function DashboardPage({ onNavigate, onOpenNewProduct }) {
 
         <div className="pt-2 md:pt-0 md:px-4">
           <span className="text-neutral-400 font-medium block">Active Dishes</span>
-          <span className="text-sm font-bold text-emerald-700 font-mono mt-0.5 block">
+          <span className="text-sm font-bold text-neutral-900 font-mono mt-0.5 block">
             {activeProducts} of {totalProducts} Available
           </span>
         </div>
 
         <div className="pt-2 md:pt-0 md:pl-4">
           <span className="text-neutral-400 font-medium block">Out of Stock Alerts</span>
-          <span className={`text-sm font-bold font-mono mt-0.5 block ${outOfStockCount > 0 ? 'text-amber-600' : 'text-neutral-900'}`}>
+          <span className="text-sm font-bold font-mono mt-0.5 block text-neutral-900">
             {outOfStockCount} Items
           </span>
+        </div>
+      </div>
+
+      {/* ----------------------------------------------------
+          ROW 2.5: BLACK & WHITE ANALYTICS GRAPH & PIE CHART
+          ---------------------------------------------------- */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7">
+          <RevenueTrendChart data={stats?.revenue_trend || []} />
+        </div>
+        <div className="lg:col-span-5">
+          <MonochromePieChart
+            orderTypes={stats?.order_type_breakdown || []}
+            paymentMethods={stats?.payment_method_breakdown || []}
+          />
         </div>
       </div>
 
@@ -319,17 +345,17 @@ export default function DashboardPage({ onNavigate, onOpenNewProduct }) {
                       {p.name}
                     </h5>
                     <span className="text-[10px] text-neutral-400 block mt-0.5">
-                      {p.category?.name || 'Signature'} • ₹{p.offer_price || p.base_price}
+                      {p.category_name || p.category?.name || 'Signature'} • ₹{p.price ?? (p.offer_price || p.base_price)}
                     </span>
                   </div>
                 </div>
 
                 <div className="text-right shrink-0">
                   <span className="text-xs font-black font-mono text-neutral-900 block">
-                    {45 - idx * 7} sold
+                    {p.total_sold ?? 0} sold
                   </span>
-                  <span className="text-[10px] text-emerald-700 font-bold block">
-                    High Demand
+                  <span className="text-[10px] text-neutral-500 font-bold block">
+                    {p.total_sold > 0 ? 'Verified Sales' : 'Featured'}
                   </span>
                 </div>
               </div>
