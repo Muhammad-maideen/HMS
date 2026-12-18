@@ -470,20 +470,6 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
       
       {/* Top Header */}
       <div className="w-full max-w-5xl mx-auto flex items-center justify-between py-2">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center font-black shadow-sm">
-            <UtensilsCrossed className="w-4 h-4 stroke-[2.5]" />
-          </div>
-          <div>
-            <span className="text-xs font-bold tracking-tight text-neutral-900 dark:text-white block leading-none">
-              RESTAURANT OS &bull; CLOUD POS
-            </span>
-            <span className="text-[10px] text-neutral-500 font-mono flex items-center gap-1.5 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              Multi-Tenant SaaS &bull; Store Approval Required
-            </span>
-          </div>
-        </div>
 
         <div className="flex items-center gap-2">
           <ThemeToggleBtn />
