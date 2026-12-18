@@ -590,108 +590,23 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
             {/* Card Header */}
             <div className="text-center space-y-1.5">
               <div className="w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 flex items-center justify-center mx-auto mb-3 shadow-2xs">
-                {authMode === 'forgot_password' ? (
-              <form onSubmit={handleForgotPassword} className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-neutral-800 dark:text-neutral-200">
-                    Username or Registered Email
-                  </label>
-                  <div className="relative">
-                    <User className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
-                    <input
-                      type="text"
-                      value={forgotIdentifier}
-                      onChange={(e) => setForgotIdentifier(e.target.value)}
-                      placeholder="Enter your username or email"
-                      required
-                      autoFocus
-                      className="w-full pl-10 pr-3.5 py-2.5 text-xs bg-white dark:bg-[#18181b] border border-neutral-300 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all text-neutral-900 dark:text-white"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-neutral-800 dark:text-neutral-200">
-                    New Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
-                    <input
-                      type={showForgotPassword ? 'text' : 'password'}
-                      value={forgotNewPassword}
-                      onChange={(e) => setForgotNewPassword(e.target.value)}
-                      placeholder="Enter new password (min 4 chars)"
-                      required
-                      className="w-full pl-10 pr-10 py-2.5 text-xs bg-white dark:bg-[#18181b] border border-neutral-300 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all text-neutral-900 dark:text-white font-mono"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowForgotPassword(!showForgotPassword)}
-                      className="absolute right-3 top-2.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 p-0.5 cursor-pointer"
-                      title={showForgotPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showForgotPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-neutral-800 dark:text-neutral-200">
-                    Confirm New Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
-                    <input
-                      type={showForgotPassword ? 'text' : 'password'}
-                      value={forgotConfirmPassword}
-                      onChange={(e) => setForgotConfirmPassword(e.target.value)}
-                      placeholder="Re-enter new password"
-                      required
-                      className="w-full pl-10 pr-3.5 py-2.5 text-xs bg-white dark:bg-[#18181b] border border-neutral-300 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all text-neutral-900 dark:text-white font-mono"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="w-full py-3 px-4 bg-neutral-900 dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-100 text-white dark:text-neutral-900 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-                >
-                  {isLoading ? (
-                    <>
-                      <span className="w-3.5 h-3.5 border-2 border-white/30 dark:border-black/30 border-t-white dark:border-t-black rounded-full animate-spin"></span>
-                      <span>Updating Password...</span>
-                    </>
-                  ) : (
-                    <>
-                      <KeyRound className="w-4 h-4" />
-                      <span>Reset Password</span>
-                    </>
-                  )}
-                </button>
-
-                <div className="pt-2 text-center">
-                  <button
-                    type="button"
-                    onClick={() => setAuthMode('login')}
-                    className="text-xs font-bold text-neutral-500 hover:text-black dark:text-neutral-400 dark:hover:text-white transition-colors inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>Back to Sign In</span>
-                  </button>
-                </div>
-              </form>
-            ) : authMode === 'login' ? (
+                {authMode === 'login' || authMode === 'forgot_password' ? (
                   <KeyRound className="w-5 h-5 text-neutral-900 dark:text-white" />
                 ) : (
                   <Store className="w-5 h-5 text-neutral-900 dark:text-white" />
                 )}
               </div>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                {authMode === 'login' ? 'Sign In to Your Restaurant' : 'Create Restaurant Account'}
+                {authMode === 'forgot_password'
+                  ? 'Reset Your Password'
+                  : authMode === 'login'
+                  ? 'Sign In to Your Restaurant'
+                  : 'Create Restaurant Account'}
               </h1>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                {authMode === 'login' 
+                {authMode === 'forgot_password'
+                  ? 'Enter your username or registered email to set a new password'
+                  : authMode === 'login' 
                   ? 'Enter your credentials to access your POS terminal & management suite'
                   : 'Submit your restaurant details. Access is granted once admitted by admin.'}
               </p>
