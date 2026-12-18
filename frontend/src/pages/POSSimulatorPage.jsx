@@ -1512,7 +1512,7 @@ export default function POSSimulatorPage({ onOrderPlaced, onLogout, externalSear
         {/* ====================================================
             RIGHT SECTION: CURRENT ORDER CART & CHECKOUT PANEL
             ==================================================== */}
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-neutral-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sticky top-3 lg:h-[calc(100vh-4.5rem)] flex flex-col overflow-hidden">
+        <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E9EDF2] shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col self-start">
           
           {/* Header & Order Type Tabs (Fixed at Top) */}
           <div className="p-4 pb-3 border-b border-neutral-100 shrink-0 space-y-2.5">
@@ -1725,7 +1725,7 @@ export default function POSSimulatorPage({ onOrderPlaced, onLogout, externalSear
           </div>
 
           {/* Middle: Cart Items List + Notes & Surcharges (Scrollable Area) */}
-          <div className="flex-1 overflow-y-auto min-h-0 p-4 py-2.5 space-y-2.5">
+          <div className="p-4 py-2.5 space-y-2.5">
             {/* Order Item List */}
             <div className="space-y-2 divide-y divide-neutral-100">
               {cart.length === 0 ? (
