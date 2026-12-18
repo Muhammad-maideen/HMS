@@ -105,25 +105,29 @@ class DashboardStatsController extends Controller
             ->values();
 
         // Real top-selling products from order_items
-        $topProducts = OrderItem::select(
+        $topItemRows = OrderItem::select(
                 'product_id',
-                'product_name',
+                'item_name',
                 DB::raw('SUM(quantity) as total_sold'),
-                DB::raw('SUM(subtotal) as total_revenue')
+                DB::raw('SUM(line_total) as total_revenue')
             )
             ->whereNotNull('product_id')
-            ->groupBy('product_id', 'product_name')
+            ->groupBy('product_id', 'item_name')
             ->orderByDesc('total_sold')
             ->limit(5)
-            ->with(['product.category'])
-            ->get()
-            ->map(function ($item) {
+            ->get();
+
+        $productIds = $topItemRows->pluck('product_id')->filter()->unique()->values();
+        $productsById = Product::with('category')->whereIn('id', $productIds)->get()->keyBy('id');
+
+        $topProducts = $topItemRows->map(function ($item) use ($productsById) {
+                $product = $productsById->get($item->product_id);
                 return [
                     'id' => $item->product_id,
-                    'name' => $item->product->name ?? $item->product_name,
-                    'image_url' => $item->product->image_url ?? null,
-                    'category_name' => $item->product->category->name ?? 'Menu',
-                    'price' => $item->product ? ($item->product->offer_price ?: $item->product->base_price) : 0,
+                    'name' => $product->name ?? $item->item_name,
+                    'image_url' => $product->image_url ?? null,
+                    'category_name' => $product->category->name ?? 'Menu',
+                    'price' => $product ? ($product->offer_price ?: $product->base_price) : 0,
                     'total_sold' => (int) $item->total_sold,
                     'total_revenue' => round((float) $item->total_revenue, 2),
                 ];
