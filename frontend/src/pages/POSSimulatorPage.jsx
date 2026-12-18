@@ -255,10 +255,10 @@ export default function POSSimulatorPage({ onOrderPlaced, onLogout, externalSear
 
       if (statsRes && statsRes.data) {
         setStatsData({
-          today_revenue: statsRes.data.today_revenue > 0 ? statsRes.data.today_revenue : 1250.00,
-          today_orders: statsRes.data.today_orders > 0 ? statsRes.data.today_orders : 32,
-          customers_count: Math.max(statsRes.data.today_orders || 0, 28),
-          total_due: statsRes.data.out_of_stock_count ? statsRes.data.out_of_stock_count * 40 : 320.50,
+          today_revenue: Number(statsRes.data.today_revenue || 0),
+          today_orders: Number(statsRes.data.today_orders || 0),
+          customers_count: Number(statsRes.data.today_orders || 0),
+          total_due: Number(statsRes.data.total_due || 0),
         });
       }
     } catch (err) {
