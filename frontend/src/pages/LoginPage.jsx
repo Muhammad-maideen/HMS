@@ -1,26 +1,26 @@
 import React, { useState } from 'react';
-import { 
-  Lock, 
-  User, 
-  Eye, 
-  EyeOff, 
-  ArrowRight, 
-  ShieldCheck, 
-  Sparkles, 
-  KeyRound, 
-  Building2, 
-  Mail, 
-  Phone, 
-  CheckCircle2, 
-  UtensilsCrossed, 
-  UserPlus, 
-  LogIn, 
-  Store, 
-  Clock, 
-  AlertCircle, 
-  XCircle, 
-  RefreshCw, 
-  ArrowLeft 
+import {
+  Lock,
+  User,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  ShieldCheck,
+  Sparkles,
+  KeyRound,
+  Building2,
+  Mail,
+  Phone,
+  CheckCircle2,
+  UtensilsCrossed,
+  UserPlus,
+  LogIn,
+  Store,
+  Clock,
+  AlertCircle,
+  XCircle,
+  RefreshCw,
+  ArrowLeft
 } from 'lucide-react';
 import { setRole, api } from '../services/api';
 import { useToast } from '../context/ToastContext';
@@ -166,7 +166,7 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
         const tenants = getTenants();
         const updated = tenants.map((t) =>
           (t.username && t.username.toLowerCase() === lowerId) ||
-          (t.email && t.email.toLowerCase() === lowerId)
+            (t.email && t.email.toLowerCase() === lowerId)
             ? { ...t, password: forgotNewPassword }
             : t
         );
@@ -236,7 +236,7 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
     const lowerId = cleanIdentifier.toLowerCase();
 
     // 1. MASTER ADMIN BYPASS (Instant Access for Muhammad)
-    const isMasterAdmin = (lowerId === 'muhammad' || lowerId === 'admin' || lowerId === 'maideen') && 
+    const isMasterAdmin = (lowerId === 'muhammad' || lowerId === 'admin' || lowerId === 'maideen') &&
       (loginPassword === 'muhammad@1020' || loginPassword === 'M@!d33N@1020');
 
     if (isMasterAdmin) {
@@ -290,8 +290,8 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
       setIsLoading(false);
       const tenants = getTenants();
       const matched = tenants.find(
-        (t) => (t.username && t.username.toLowerCase() === lowerId) || 
-               (t.email && t.email.toLowerCase() === lowerId)
+        (t) => (t.username && t.username.toLowerCase() === lowerId) ||
+          (t.email && t.email.toLowerCase() === lowerId)
       );
 
       if (!matched || matched.password !== loginPassword) {
@@ -406,7 +406,7 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
         ...existingReqs.filter(r => r.username !== newClient.username),
       ];
       localStorage.setItem('hms_client_requests', JSON.stringify(updatedReqs));
-    } catch {}
+    } catch { }
 
     window.dispatchEvent(new Event('hms_client_requests_updated'));
     window.dispatchEvent(new Event('storage'));
@@ -467,22 +467,22 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
 
   return (
     <div className="min-h-screen w-full bg-[#f8fafc] dark:bg-[#09090b] text-neutral-900 dark:text-neutral-100 flex flex-col justify-between p-4 sm:p-6 transition-colors duration-200 font-sans selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black">
-      
+
       {/* Top Header */}
-      <div className="w-full max-w-5xl mx-auto flex items-center justify-between py-2">
+      <header className="w-full max-w-5xl mx-auto flex items-center justify-between py-2">
 
         <div className="flex items-center gap-2">
           <ThemeToggleBtn />
         </div>
-      </div>
+      </header>
 
       {/* Main Container */}
-      <div className="w-full max-w-md mx-auto my-auto animate-fadeIn py-4">
-        
+      <main className="w-full max-w-md mx-auto my-auto animate-fadeIn py-4">
+
         {/* VIEW 1: PENDING APPROVAL NOTICE SCREEN */}
         {authMode === 'pending_notice' && pendingAccount ? (
           <div className="bg-white dark:bg-[#121214] border border-amber-400/80 dark:border-amber-500/50 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6 ring-4 ring-amber-500/10 animate-scaleUp">
-            
+
             {/* Header Icon */}
             <div className="text-center space-y-2">
               <div className="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto shadow-inner relative">
@@ -572,7 +572,7 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
         ) : (
           /* VIEW 2: SIGN IN / REGISTER FORM */
           <div className="bg-white dark:bg-[#121214] border border-neutral-200/90 dark:border-neutral-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
-            
+
             {/* Card Header */}
             <div className="text-center space-y-1.5">
               <div className="w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 flex items-center justify-center mx-auto mb-3 shadow-2xs">
@@ -586,15 +586,15 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
                 {authMode === 'forgot_password'
                   ? 'Reset Your Password'
                   : authMode === 'login'
-                  ? 'Sign In to Your Restaurant'
-                  : 'Create Restaurant Account'}
+                    ? 'Sign In to Your Restaurant'
+                    : 'Create Restaurant Account'}
               </h1>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 {authMode === 'forgot_password'
                   ? 'Enter your username or registered email to set a new password'
-                  : authMode === 'login' 
-                  ? 'Enter your credentials to access your POS terminal & management suite'
-                  : 'Submit your restaurant details. Access is granted once admitted by admin.'}
+                  : authMode === 'login'
+                    ? 'Enter your credentials to access your POS terminal & management suite'
+                    : 'Submit your restaurant details. Access is granted once admitted by admin.'}
               </p>
             </div>
 
@@ -603,11 +603,10 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
               <button
                 type="button"
                 onClick={() => setAuthMode('login')}
-                className={`py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  authMode === 'login'
+                className={`py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${authMode === 'login'
                     ? 'bg-white dark:bg-[#1c1c20] text-neutral-900 dark:text-white shadow-xs font-bold'
                     : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
-                }`}
+                  }`}
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Sign In</span>
@@ -615,11 +614,10 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
               <button
                 type="button"
                 onClick={() => setAuthMode('register')}
-                className={`py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  authMode === 'register'
+                className={`py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${authMode === 'register'
                     ? 'bg-white dark:bg-[#1c1c20] text-neutral-900 dark:text-white shadow-xs font-bold'
                     : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
-                }`}
+                  }`}
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>Register New</span>
@@ -664,8 +662,9 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
                     <button
                       type="button"
                       onClick={() => setShowForgotPassword(!showForgotPassword)}
-                      className="absolute right-3 top-2.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 p-0.5 cursor-pointer"
+                      className="absolute right-3 top-2.5 text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 p-0.5 cursor-pointer"
                       title={showForgotPassword ? 'Hide password' : 'Show password'}
+                      aria-label={showForgotPassword ? 'Hide password' : 'Show password'}
                     >
                       {showForgotPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -720,7 +719,7 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
               </form>
             ) : authMode === 'login' ? (
               <form onSubmit={handleLogin} className="space-y-4">
-                
+
                 {/* Username or Email */}
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-neutral-800 dark:text-neutral-200">
@@ -733,6 +732,7 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
                       value={loginIdentifier}
                       onChange={(e) => setLoginIdentifier(e.target.value)}
                       placeholder="e.g. Maideen or client_username"
+                      aria-label="Username or Registered Email"
                       required
                       autoFocus
                       className="w-full pl-10 pr-3.5 py-2.5 text-xs bg-white dark:bg-[#18181b] border border-neutral-300 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all text-neutral-900 dark:text-white"
@@ -764,14 +764,16 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
                       placeholder="Enter account password"
+                      aria-label="Password"
                       required
                       className="w-full pl-10 pr-10 py-2.5 text-xs bg-white dark:bg-[#18181b] border border-neutral-300 dark:border-neutral-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all text-neutral-900 dark:text-white font-mono"
                     />
                     <button
                       type="button"
                       onClick={() => setShowLoginPassword(!showLoginPassword)}
-                      className="absolute right-3 top-2.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 p-0.5 cursor-pointer"
+                      className="absolute right-3 top-2.5 text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 p-0.5 cursor-pointer"
                       title={showLoginPassword ? 'Hide password' : 'Show password'}
+                      aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
                     >
                       {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -825,7 +827,7 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
             ) : (
               /* REGISTRATION FORM */
               <form onSubmit={handleRegister} className="space-y-3.5">
-                
+
                 {/* Restaurant Name */}
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-neutral-800 dark:text-neutral-200">
@@ -1000,10 +1002,10 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
           </div>
         )}
 
-      </div>
+      </main>
 
       {/* Bottom Footer Note */}
-      <div className="w-full max-w-md mx-auto text-center py-2 text-[11px] text-neutral-400 flex items-center justify-center gap-2 flex-wrap">
+      <footer className="w-full max-w-md mx-auto text-center py-2 text-[11px] text-neutral-600 dark:text-neutral-400 flex items-center justify-center gap-2 flex-wrap">
         <span>Restaurant Management Suite &bull; Store Approval Required</span>
         {onGoToAdminPortal && (
           <>
@@ -1017,7 +1019,7 @@ export default function LoginPage({ onLoginSuccess, onGoToAdminPortal }) {
             </button>
           </>
         )}
-      </div>
+      </footer>
 
     </div>
   );
