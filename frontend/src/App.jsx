@@ -30,7 +30,7 @@ function MainLayout({ onLogout }) {
   // 4. 'orders' (Bill History)
   // 5. 'logos' (Branding)
   const [activePage, setActivePage] = useState(() => {
-    return localStorage.getItem('hms_active_page') || 'pos';
+    return localStorage.getItem('hms_active_page') || 'dashboard';
   });
   
   // Sidebar collapsed state

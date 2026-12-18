@@ -126,11 +126,11 @@ export default function Sidebar({
     <aside 
       className={`${
         isCollapsed ? 'w-[72px]' : 'w-[250px]'
-      } bg-[#202938] border-r border-slate-700/60 text-slate-200 flex flex-col shrink-0 h-screen sticky top-0 transition-all duration-300 ease-in-out select-none z-40`}
+      } bg-white border-r border-[#E9EDF2] text-[#1B1C1E] flex flex-col shrink-0 h-screen sticky top-0 transition-all duration-300 ease-in-out select-none z-40`}
     >
       
       {/* Top Header: Brand Emblem (Preadmin POS / AL RIZQ) */}
-      <div className={`p-3 border-b border-slate-700/60 flex items-center h-16 ${isCollapsed ? 'justify-center' : ''}`}>
+      <div className={`p-3 border-b border-[#E9EDF2] flex items-center h-16 ${isCollapsed ? 'justify-center' : ''}`}>
         <div className={isCollapsed ? 'w-full flex justify-center' : 'flex-1 min-w-0 overflow-hidden'}>
           <SidebarLogo isCollapsed={isCollapsed} />
         </div>
@@ -150,13 +150,13 @@ export default function Sidebar({
               : 'w-full px-3 py-2.5 rounded-lg justify-between text-[14px] font-medium'
           } ${
             activePage === 'dashboard'
-              ? 'bg-[#FF6D00] text-white shadow-sm font-semibold'
-              : 'text-slate-300 hover:text-white hover:bg-white/10'
+              ? 'bg-[#EFF6FF] text-[#0D6EFD] border border-[#DBEAFE] font-semibold'
+              : 'text-[#667085] hover:text-[#1B1C1E] hover:bg-[#F8F9FA]'
           }`}
         >
           <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-2.5 min-w-0'}`}>
             <LayoutDashboard className={`w-4 h-4 shrink-0 transition-colors ${
-              activePage === 'dashboard' ? 'text-white' : 'text-slate-400 group-hover:text-white'
+              activePage === 'dashboard' ? 'text-[#0D6EFD]' : 'text-[#667085] group-hover:text-[#1B1C1E]'
             }`} />
             {!isCollapsed && <span className="truncate">Overview</span>}
           </div>
@@ -173,8 +173,8 @@ export default function Sidebar({
               : 'w-full px-3 py-2.5 rounded-lg justify-between text-[14px] font-medium'
           } ${
             activePage === 'pos'
-              ? 'bg-[#FF6D00] text-white shadow-sm font-semibold'
-              : 'text-slate-300 hover:text-white hover:bg-white/10'
+              ? 'bg-[#EFF6FF] text-[#0D6EFD] border border-[#DBEAFE] font-semibold'
+              : 'text-[#667085] hover:text-[#1B1C1E] hover:bg-[#F8F9FA]'
           }`}
         >
           <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-2.5 min-w-0'}`}>
